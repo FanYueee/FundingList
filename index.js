@@ -48,6 +48,7 @@ bot.onText(/\/start/, (msg) => {
 • BingX
 • Gate.io
 • MEXC
+• LBANK
 
 使用 /list 指令開始查詢
   `;

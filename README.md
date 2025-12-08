@@ -10,6 +10,7 @@ Telegram 機器人，查詢各交易所永續合約資金費率。
 - BingX
 - Gate.io
 - MEXC
+- LBANK
 
 ## 功能
 

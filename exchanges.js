@@ -183,6 +183,30 @@ async function fetchMEXC() {
   }
 }
 
+// LBANK - 一次獲取全部
+async function fetchLBank() {
+  try {
+    const response = await axios.get('https://lbkperp.lbank.com/cfd/openApi/v1/pub/marketData', {
+      params: { productGroup: 'SwapU' },
+      timeout: 10000
+    });
+
+    if (!response.data.data) return [];
+
+    return response.data.data
+      .filter(item => item.fundingRate && item.symbol.endsWith('USDT'))
+      .map(item => ({
+        symbol: item.symbol,
+        rate: parseFloat(item.fundingRate),
+        nextFundingTime: parseInt(item.nextFeeTime),
+        countdown: formatCountdown(parseInt(item.nextFeeTime))
+      }));
+  } catch (error) {
+    console.error('LBANK API Error:', error.message);
+    return [];
+  }
+}
+
 // Bitunix - 先取得交易對列表，再並行查詢費率
 async function fetchBitunix() {
   try {
@@ -256,10 +280,11 @@ async function fetchAllExchanges() {
     fetchBitget(),
     fetchBingX(),
     fetchGate(),
-    fetchMEXC()
+    fetchMEXC(),
+    fetchLBank()
   ]);
 
-  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC'];
+  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC', 'LBANK'];
   const data = {};
 
   results.forEach((result, index) => {
@@ -316,7 +341,7 @@ function formatMessage(data) {
   let message = '📊 <b>資金費率排行榜</b>\n';
   message += '━━━━━━━━━━━━━━━━━━\n\n';
 
-  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC'];
+  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC', 'LBANK'];
 
   for (const exchange of exchanges) {
     const exchangeData = data[exchange];
@@ -351,7 +376,7 @@ function formatSymbolQuery(data, querySymbol) {
   let message = `🔍 <b>查詢: ${baseSymbol}/USDT</b>\n`;
   message += '━━━━━━━━━━━━━━━━━━\n\n';
 
-  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC'];
+  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC', 'LBANK'];
   const results = [];
 
   for (const exchange of exchanges) {
@@ -415,7 +440,7 @@ function formatSymbolQuery(data, querySymbol) {
 
 // 獲取熱門交易對（根據跨交易所費率差距最大）
 function getHotSymbols(data, count = 6) {
-  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC'];
+  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC', 'LBANK'];
   const symbolRates = {};
 
   // 收集所有 top5 中出現的交易對
@@ -470,7 +495,7 @@ function formatConsoleOutput(data) {
   console.log('📊 資金費率排行榜');
   console.log('='.repeat(60) + '\n');
 
-  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC'];
+  const exchanges = ['OKX', 'BYBIT', 'BITGET', 'BINGX', 'GATE', 'MEXC', 'LBANK'];
 
   for (const exchange of exchanges) {
     const exchangeData = data[exchange];
